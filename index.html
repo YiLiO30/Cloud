@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Cloud - Grand Exhibition</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: sans-serif; }
+        .back-btn { 
+            position: fixed; top: 20px; left: 20px; z-index: 1000; 
+            color: #51a56b; background: rgba(255, 255, 255, 0.9); 
+            padding: 10px 18px; border-radius: 20px; text-decoration: none; 
+            font-size: 14px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #scanning-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); color: white; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 999; pointer-events: none; transition: opacity 0.4s;
+        }
+        #scanning-overlay.hidden { opacity: 0; display: none; }
+        .hint-text { margin-top: 20px; font-size: 16px; letter-spacing: 1px; text-align: center; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="back-btn">← Lab</a>
+
+    <div id="scanning-overlay">
+        <div class="hint-text">✨ Mood Cloud Space Activated ✨<br>Please scan any Mood Card on the wall...</div>
+    </div>
+
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; uiScanning: #scanning-overlay" 
+             color-space="sRGB" 
+             renderer="colorManagement: true, sortObjects: true" 
+             vr-mode-ui="enabled: false" 
+                     device-orientation-permission-ui="enabled: false">
+                
+        <a-assets>
+            <video id="video1" src="scan/1.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video2" src="scan/2.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video3" src="scan/3.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video4" src="scan/4.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video5" src="scan/5.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video6" src="scan/6.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video7" src="scan/7.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+            <video id="video8" src="scan/8.mp4" preload="auto" loop="true" playsinline webkit-playsinline muted></video>
+        </a-assets>
+
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <a-entity mindar-image-target="targetIndex: 0" id="target1">
+            <a-video src="#video1" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 1" id="target2">
+            <a-video src="#video2" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 2" id="target3">
+            <a-video src="#video3" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 3" id="target4">
+            <a-video src="#video4" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 4" id="target5">
+            <a-video src="#video5" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 5" id="target6">
+            <a-video src="#video6" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 6" id="target7">
+            <a-video src="#video7" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 7" id="target8">
+            <a-video src="#video8" position="0 0 0" rotation="0 0 0" width="1" height="1.333"></a-video>
+        </a-entity>
+
+    </a-scene>
+
+    <script>
+        const overlayEl = document.querySelector('#scanning-overlay');
+
+        // 使用循环，一次性给 8 个卡片通道安装“开关监听器”
+        for (let i = 1; i <= 8; i++) {
+            const targetEl = document.querySelector(`#target${i}`);
+            const videoEl = document.querySelector(`#video${i}`);
+
+            if (targetEl && videoEl) {
+                // 当镜头认出第 i 张卡片时
+                targetEl.addEventListener("targetFound", () => {
+                    overlayEl.classList.add('hidden'); // 隐藏扫描提示
+                    videoEl.play().catch(err => console.log("Playback blocked:", err));
+
+                    // 🔓 声音解锁：只要画面蹦出来，点屏幕任意地方，当前视频就大声播放
+                    document.body.addEventListener('click', () => {
+                        videoEl.muted = false;
+                    }, { once: true });
+                });
+
+                // 当镜头移开第 i 张卡片时
+                targetEl.addEventListener("targetLost", () => {
+                    overlayEl.classList.remove('hidden'); // 重新显示提示
+                    videoEl.pause(); // 暂停播放，绝不偷跑手机电量
+                });
+            }
+        }
+    </script>
+</body>
+</html>
